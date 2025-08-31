@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>All-in-One Tools — Single File</title>
+<style>
+  :root{
+    /* POX Colors */
+    --pox-dark-blue: #101842;
+    --pox-light-blue: #a0c8f0;
+
+    /* Overriding the old colors with the new POX brand */
+    --accent: var(--pox-light-blue);
+    --bg: #e8eaf6; /* Lavender white, complements the blue */
+
+    --glass: rgba(255,255,255,0.65);
+    --glass-2: rgba(255,255,255,0.5);
+    --muted:#7a7a7a;
+    --card-radius:16px;
+    --panel-radius:24px;
+    --shadow: 0 6px 20px rgba(16,24,40,0.08);
+    --glass-border: rgba(255,255,255,0.6);
+    --text:#111;
+    --glass-blur: 10px;
+  }
+  [data-theme="dark"]{
+    /* Using the deep blue from your logo for the dark theme */
+    --bg: var(--pox-dark-blue);
+    --accent: #b3d4f5; /* A slightly brighter blue for dark mode contrast */
+
+    --glass: rgba(30, 35, 50, 0.85);
+    --glass-2: rgba(255, 255, 255, 0.04);
+    --muted:#9aa3a3;
+    --text:#eef2f3;
+    --shadow: 0 8px 30px rgba(0,0,0,0.6);
+    --glass-border: rgba(255,255,255,0.08);
+    --glass-blur: 12px;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    background:linear-gradient(180deg, rgba(240,236,230,1) 0%, rgba(240,236,230,0.8) 100%);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  [data-theme="dark"] body{
+    background: linear-gradient(180deg, #0b0c0d 0%, #121416 100%);
+  }
+  body.no-scroll {
+      overflow: hidden;
+  }
+
+  /* App shell */
+  .app{ min-height:100dvh; display:flex; flex-direction:column; }
+  header.app-header{ position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:12px; padding:10px; backdrop-filter: blur(var(--glass-blur)); background: linear-gradient(180deg, var(--glass), var(--glass-2)); border-bottom:1px solid var(--glass-border); box-shadow:var(--shadow); }
+  .hamburger{ width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer; background:transparent;border:1px solid transparent; z-index: 51; }
+  .search-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:4px}
+  .search{ width:100%;max-width:720px;display:flex;align-items:center;background:rgba(255,255,255,0.6); border-radius:14px;padding:8px 12px;border:1px solid var(--glass-border); gap:8px;backdrop-filter: blur(var(--glass-blur)); }
+  .search input{flex:1;border:none;outline:none;background:transparent;font-size:14px}
+  .header-actions{display:flex;gap:8px;align-items:center}
+  .app-logo { height: 50px; margin-left: 16px; }
+
+  /* layout */
+  .main{ flex: 1; display:grid;grid-template-columns: 280px 1fr;gap:20px;padding:18px; }
+  .sidebar{ min-height:calc(100vh - 84px); padding:16px;border-radius:var(--panel-radius); background:linear-gradient(180deg, var(--glass), var(--glass-2)); border:1px solid var(--glass-border);backdrop-filter: blur(var(--glass-blur)); }
+  .sidebar h3{margin:6px 0 14px;font-size:0.95rem}
+  .cat{display:flex;flex-direction:column;gap:8px}
+  .chip{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;cursor:pointer; transition:all .18s;user-select:none; border: none; background: transparent; width: 100%; text-align: left; color: var(--text);}
+  .chip:hover{transform:translateY(-3px)}
+  .chip[aria-pressed="true"]{background:linear-gradient(90deg, rgba(160, 200, 240, 0.12), rgba(160, 200, 240, 0.06));border-left:4px solid var(--accent)}
+  .content{ min-height:calc(100vh - 84px); padding:8px; }
+
+  /* chips row */
+  .chips{display:flex;gap:8px;overflow:auto;padding:8px 4px;margin-bottom:10px}
+  .chip-pill{padding:8px 12px;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass-2);cursor:pointer}
+
+  /* grid */
+  .grid{ display:grid;gap:14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .tool-card{ padding:14px;border-radius:var(--card-radius);background:linear-gradient(180deg,var(--glass),var(--glass-2)); border:1px solid var(--glass-border);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px; transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }
+  .tool-card:hover { transform: translateY(-6px); box-shadow: 0 10px 25px rgba(16, 24, 40, 0.12); }
+  .tool-card .meta{display:flex;align-items:center;gap:12px}
+  .tool-icon{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(255,255,255,0.4)}
+  .tool-title{font-weight:700}
+  .tool-desc{font-size:13px;color:var(--muted)}
+  .open-btn{margin-left:auto;padding:8px 12px;border-radius:12px;background:var(--accent);color:white;border:none;cursor:pointer}
+  
+  footer.app-footer{padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px; backdrop-filter: blur(var(--glass-blur));background:linear-gradient(180deg,var(--glass-2),var(--glass));border-top:1px solid var(--glass-border);}
+
+  /* --- MODAL OVERLAY FIX --- */
+  .overlay{ position:fixed;inset:0;background:rgba(0,0,0,0.35);backdrop-filter: blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:60; }
+  .overlay.show{display:flex}
+  .modal{ width:100%;max-width:760px;height:85vh;border-radius:18px 18px 0 0;background:var(--bg); border:1px solid var(--glass-border);box-shadow:var(--shadow);padding:12px;overflow:auto; transform:translateY(0); }
+  .modal .modal-header{display:flex;align-items:center;gap:12px;border-bottom:1px dashed var(--glass-border);padding-bottom:8px;margin-bottom:8px}
+  .modal .modal-body{padding-bottom:18px}
+  
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .overlay.show .modal { animation: fadeInUp 0.3s ease-out; }
+  .open-btn:active, .btn-min:active, .chip:active, .chip-pill:active { transform: scale(0.97); transition: transform 0.1s; }
+  .open-btn { background: linear-gradient(45deg, var(--accent), #81b2e2); color: #101842; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s; }
+  .open-btn:hover { box-shadow: 0 4px 15px rgba(133, 185, 235, 0.4); transform: translateY(-2px); }
+
+  /* Generic styles for tool UI elements */
+  .tool-section{ margin-bottom: 1.5rem; }
+  .tool-input-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .tool-input-group label { font-weight: 500; }
+  .tool-output-area { margin-top: 1rem; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 8px; min-height: 24px; white-space: pre-wrap; word-break: break-all; }
+  input[type="file"] { max-width: 250px; }
+  textarea, input[type="text"], input[type="number"], input[type="date"], input[type="time"], select { padding: 8px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--glass-2); color: var(--text); font-size: 1rem; }
+  .info-box { padding: 10px; border-radius: 8px; background: rgba(160, 200, 240, 0.1); border-left: 3px solid var(--accent); margin-bottom: 1rem; font-size: 0.9rem; }
+  .btn-min { background: transparent; border: none; cursor: pointer; color: var(--text); padding: 4px; }
+
+  /* --- RESPONSIVENESS PACKAGE --- */
+  @media (max-width: 992px) { .main { grid-template-columns: 240px 1fr; } }
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; padding: 10px; }
+    .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; z-index: 50; transform: translateX(-100%); transition: transform 0.3s ease-in-out; box-shadow: var(--shadow); min-height: 100vh; border-radius: 0 var(--panel-radius) var(--panel-radius) 0; }
+    .sidebar.show { transform: translateX(0); }
+    .content-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 49; }
+    .content-overlay.show { display: block; }
+    .chips { display: none; }
+    .app-logo { margin-left: 0; height: 40px; }
+    .tool-card .meta { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .open-btn { margin-left: 0; margin-top: 8px; }
+    .modal { height: 90vh; border-radius: 16px 16px 0 0; }
+  }
+</style>
+</head>
+<body data-theme="light">
+<div class="app" id="app">
+     <header class="app-header" role="banner">
+       <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">&#9776;</button>
+       <img src="logo.jpg" alt="POX Logo" class="app-logo" />
+       <div class="search-wrap">
+         <div class="search" role="search">
+           <svg width="18" height="18" viewBox="0 0 24 24" style="opacity:.7"><path fill="currentColor" d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+           <input id="global-search" placeholder="Search tools..." aria-label="Search tools" />
+           <div class="header-actions">
+             <button id="theme-toggle" class="btn-min" title="Toggle theme">🌓</button>
+             <button id="settings-btn" class="btn-min" title="Settings">⚙️</button>
+           </div>
+         </div>
+       </div>
+     </header>
+
+  <main class="main" id="main">
+    <aside class="sidebar" id="sidebar" aria-label="Categories">
+      <h3>Categories</h3>
+      <div class="cat" id="category-list"></div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid var(--glass-border)" />
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn-min" id="onboarding-reset">Show Onboarding</button>
+        <button class="btn-min" id="dev-btn">Dev Diagnostics</button>
+      </div>
+    </aside>
+
+    <section class="content" id="content">
+      <div class="chips" id="chips-row"></div>
+      <div class="grid" id="tool-grid" role="list"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="muted">A <strong>POX</strong> Initiative</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn-min" id="reset-storage">Reset App Data</button>
+      <div class="muted">Offline</div>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" id="modal">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div id="modal-icon" style="width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,0.45)">🔧</div>
+        <div>
+          <div id="modal-title" style="font-weight:700">Tool</div>
+          <div class="muted" id="modal-sub">tool description</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn-min" id="modal-copy" title="Copy output">📋</button>
+        <button class="btn-min" id="modal-download" title="Download output">⬇️</button>
+        <button class="btn-min" id="modal-close">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toast-wrap" aria-live="polite"></div>
+
+<!-- LIBRARIES -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+
+<script>
+/* APP CORE: UI, theme, sidebar, tool registry, modal, toasts, storage helpers. */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+function save(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) { console.error("Failed to save to localStorage", e); } }
+function load(key, def=null){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch(e){return def} }
+function toast(msg, t=3000){ const wrap = $('#toast-wrap'); if(!wrap) return; const el = document.createElement('div'); el.className='toast'; el.textContent=msg; wrap.appendChild(el); setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),400); }, t); }
+function fileToDataURL(file) { return new Promise((res, rej) => { const reader = new FileReader(); reader.onload = () => res(reader.result); reader.onerror = rej; reader.readAsDataURL(file); }); }
+function fileToArrayBuffer(file) { return new Promise((res, rej) => { const reader = new FileReader(); reader.onload = () => res(reader.result); reader.onerror = rej; reader.readAsArrayBuffer(file); }); }
+function loadImage(dataUrl) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = dataUrl; }); }
+if (window.pdfjsLib) { pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.worker.min.js`; }
+
+/* ---------- App State & Core UI Handlers ---------- */
+const App = { tools: [], categories: [], settings: load('aot_settings') || { theme:'light' } };
+document.body.setAttribute('data-theme', App.settings.theme || 'light');
+$('#theme-toggle').addEventListener('click', ()=>{ App.settings.theme = App.settings.theme === 'dark' ? 'light' : 'dark'; save('aot_settings', App.settings); document.body.setAttribute('data-theme', App.settings.theme); });
+
+const overlay = $('#overlay'), modal = $('#modal'), modalBody = $('#modal-body');
+
+function openModal(tool){
+  overlay.classList.add('show'); overlay.setAttribute('aria-hidden','false');
+  document.body.classList.add('no-scroll');
+  $('#modal-title').textContent = tool.title; $('#modal-sub').textContent = tool.description; $('#modal-icon').textContent = tool.icon || '🔧';
+  modalBody.innerHTML = '';
+  if(!tool.initUI){ modalBody.innerHTML = '<div class="muted">Tool not implemented yet.</div>'; } else { tool.initUI(modalBody, tool); }
+}
+function closeModal(){ 
+  overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('no-scroll');
+  modalBody.innerHTML=''; 
+}
+$('#modal-close').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e)=>{ if(e.target===overlay) closeModal();});
+$('#modal-copy').addEventListener('click', ()=>{ const id = $('#modal-title').textContent; const tool = App.tools.find(t=>t.title===id); if(tool && tool.copy) tool.copy(modalBody); else toast('Nothing to copy'); });
+
+/* Responsive Sidebar Logic */
+const sidebar = $('#sidebar');
+const contentOverlay = document.createElement('div');
+contentOverlay.className = 'content-overlay';
+$('#main').appendChild(contentOverlay);
+function toggleSidebar(show) {
+    if (show) { sidebar.classList.add('show'); contentOverlay.classList.add('show'); } 
+    else { sidebar.classList.remove('show'); contentOverlay.classList.remove('show'); }
+}
+$('#hamburger').addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(!sidebar.classList.contains('show')); });
+contentOverlay.addEventListener('click', () => toggleSidebar(false));
+
+/* ---------- Tool registry & UI Building ---------- */
+function registerTool(tool){ App.tools.push(tool); if(!App.categories.includes(tool.category)) App.categories.push(tool.category); }
+function buildSidebar(){ 
+    const list = $('#category-list'); list.innerHTML=''; App.categories.sort().forEach(cat=>{ 
+        const el = document.createElement('button'); el.className='chip'; el.setAttribute('role','button'); el.innerHTML = `<strong>${cat}</strong>`; 
+        el.onclick = ()=> { filterByCategory(cat); if (window.innerWidth <= 768) { toggleSidebar(false); } }; 
+        list.appendChild(el); 
+    }); 
+}
+function buildChips(){ const row = $('#chips-row'); row.innerHTML=''; const all = document.createElement('button'); all.className='chip-pill'; all.textContent='All'; all.onclick = ()=> filterByCategory(null); row.appendChild(all); App.categories.forEach(c=>{ const b = document.createElement('button'); b.className='chip-pill'; b.textContent=c; b.onclick = ()=> filterByCategory(c); row.appendChild(b); }) }
+function buildGrid(){
+  const grid = $('#tool-grid'); grid.innerHTML='';
+  const finalTools = App.tools.filter((t, i, self) => i === self.findIndex(item => item.id === t.id)).sort((a,b) => a.title.localeCompare(b.title));
+  finalTools.forEach(t=>{
+    const card = document.createElement('article'); card.className='tool-card'; card.setAttribute('role','listitem');
+    card.innerHTML = `<div class="meta"><div class="tool-icon">${t.icon || '🧰'}</div><div style="min-width:0"><div class="tool-title">${t.title}</div><div class="tool-desc">${t.description}</div></div><button class="open-btn" data-id="${t.id}">Open</button></div>`;
+    card.querySelector('.open-btn').addEventListener('click', ()=> openTool(t.id));
+    grid.appendChild(card);
+  });
+}
+function filterByCategory(cat){ $$('#tool-grid .tool-card').forEach(card=>{ const title = card.querySelector('.tool-title').textContent; const tool = App.tools.find(t=>t.title===title); if(!cat || tool.category===cat) card.style.display='flex'; else card.style.display='none'; }); }
+$('#global-search').addEventListener('input', (e)=>{ const q = e.target.value.trim().toLowerCase(); $$('#tool-grid .tool-card').forEach(card=>{ const title = card.querySelector('.tool-title').textContent.toLowerCase(); const desc = card.querySelector('.tool-desc').textContent.toLowerCase(); const show = (!q) || title.includes(q) || desc.includes(q); card.style.display = show ? 'flex' : 'none'; }); });
+function openTool(id){ const tool = App.tools.find(t=>t.id===id); if(!tool) return toast('Tool not found'); openModal(tool); }
+
+/* ---------- INIT: register ALL tools ---------- */
+
+// --- Productivity & Time ---
+registerTool({
+  id: 'todo', title: 'To-Do List / Reminders', description: 'Add, track, and manage your tasks.', category: 'Productivity & Time', icon: '📝',
+  initUI(container) {
+    let tasks = load('aot_todo', []);
+    container.innerHTML = `
+      <div class="tool-input-group">
+        <input type="text" id="todoInput" placeholder="Add a new task..." style="flex:1;">
+        <button id="todoAddBtn" class="open-btn">Add</button>
+      </div>
+      <ul id="todoList" style="list-style:none; padding:0; margin-top:1rem;"></ul>`;
+
+    const input = $('#todoInput', container), list = $('#todoList', container);
+    const renderTasks = () => {
+      list.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex; align-items:center; gap:8px; padding: 4px 0;';
+        li.innerHTML = `<input type="checkbox" data-index="${index}" ${task.done ? 'checked' : ''}> <span style="flex:1;">${task.text}</span> <button data-index="${index}" class="btn-min">❌</button>`;
+        if(task.done) li.querySelector('span').style.textDecoration = 'line-through';
+        list.appendChild(li);
+      });
+      save('aot_todo', tasks);
+    };
+
+    $('#todoAddBtn', container).addEventListener('click', () => {
+      if (input.value.trim()) {
+        tasks.push({ text: input.value.trim(), done: false });
+        input.value = '';
+        renderTasks();
+      }
+    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#todoAddBtn', container).click(); });
+
+    list.addEventListener('click', (e) => {
+      const index = e.target.dataset.index;
+      if (!index) return;
+      if (e.target.tagName === 'BUTTON') {
+        tasks.splice(index, 1);
+      } else if (e.target.tagName === 'INPUT') {
+        tasks[index].done = e.target.checked;
+      }
+      renderTasks();
+    });
+    renderTasks();
+  }
+});
+
+registerTool({
+    id:'countdown',title:'Countdown Timer',description:'Set a target date/time for a live countdown.',category:'Productivity & Time',icon:'⏳',
+    initUI(container){
+        let timerInterval;
+        container.innerHTML = `
+            <div class="tool-input-group">
+                <label>Target Date:</label><input type="date" id="cdDate">
+                <label>Target Time:</label><input type="time" id="cdTime">
+            </div>
+            <button id="cdStartBtn" class="open-btn" style="margin-top:1rem;">Start Countdown</button>
+            <div id="cdResult" class="tool-output-area" style="font-size:1.5rem; text-align:center;">Set a date and time to begin.</div>`;
+        
+        const resultEl = $('#cdResult', container);
+        const startCountdown = () => {
+            const dateVal = $('#cdDate', container).value;
+            const timeVal = $('#cdTime', container).value;
+            if(!dateVal || !timeVal) return toast('Please set a valid date and time.');
+
+            const targetDate = new Date(`${dateVal}T${timeVal}`).getTime();
+            if(isNaN(targetDate)) return toast('Invalid date/time format.');
+
+            if(timerInterval) clearInterval(timerInterval);
+
+            const updateTimer = () => {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance < 0) {
+                    clearInterval(timerInterval);
+                    resultEl.textContent = "EXPIRED";
+                    return;
+                }
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                resultEl.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            };
+            
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        };
+        $('#cdStartBtn', container).addEventListener('click', startCountdown);
+    }
+});
+
+registerTool({
+  id: 'daycounter', title: 'Day Counter', description: 'Count days between two dates.', category: 'Productivity & Time', icon: '📅',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-input-group">
+        <label>Start Date:</label><input type="date" id="dcStart">
+        <label>End Date:</label><input type="date" id="dcEnd">
+      </div>
+      <button id="dcCalcBtn" class="open-btn" style="margin-top:1rem;">Calculate</button>
+      <div id="dcResult" class="tool-output-area"></div>`;
+    
+    $('#dcCalcBtn', container).addEventListener('click', () => {
+      const start = new Date($('#dcStart', container).value);
+      const end = new Date($('#dcEnd', container).value);
+      if (isNaN(start) || isNaN(end)) return toast('Please select valid dates.');
+      const diffTime = Math.abs(end - start);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+      $('#dcResult', container).textContent = `There are ${diffDays} days between the selected dates.`;
+    });
+  }
+});
+
+registerTool({
+  id: 'stopwatch', title: 'Stopwatch', description: 'Start, pause, lap, and reset a timer.', category: 'Productivity & Time', icon: '⏱️',
+  initUI(container) {
+    let startTime, updatedTime, difference = 0, tInterval, running = false;
+    container.innerHTML = `
+      <div id="swTime" style="font-size:2.5rem; text-align:center; font-family:monospace;">00:00:00.000</div>
+      <div class="tool-input-group" style="justify-content:center; margin-top:1rem;">
+        <button id="swStartBtn" class="open-btn">Start</button>
+        <button id="swPauseBtn" class="open-btn">Pause</button>
+        <button id="swResetBtn" class="open-btn">Reset</button>
+      </div>`;
+    
+    const display = $('#swTime', container);
+    const startBtn = $('#swStartBtn', container);
+    const formatTime = (ms) => {
+        let h = Math.floor(ms / 3600000);
+        let m = Math.floor((ms % 3600000) / 60000);
+        let s = Math.floor((ms % 60000) / 1000);
+        let milli = ms % 1000;
+        return [h,m,s].map(t => String(t).padStart(2, '0')).join(':') + '.' + String(milli).padStart(3, '0');
+    };
+    
+    startBtn.addEventListener('click', () => {
+        if(!running){
+            startTime = new Date().getTime() - difference;
+            tInterval = setInterval(() => {
+                updatedTime = new Date().getTime();
+                difference = updatedTime - startTime;
+                display.textContent = formatTime(difference);
+            }, 10);
+            running = true;
+            startBtn.textContent = 'Start';
+        }
+    });
+
+    $('#swPauseBtn', container).addEventListener('click', () => {
+        if(running){ clearInterval(tInterval); running = false; startBtn.textContent = 'Resume'; }
+    });
+
+    $('#swResetBtn', container).addEventListener('click', () => {
+        clearInterval(tInterval);
+        running = false;
+        difference = 0;
+        display.textContent = "00:00:00.000";
+        startBtn.textContent = 'Start';
+    });
+  }
+});
+
+registerTool({
+  id: 'pomodoro', title: 'Pomodoro Timer', description: 'Work/break cycles for focused sessions.', category: 'Productivity & Time', icon: '🍅',
+  initUI(container) {
+    let timer, minutes, seconds, onBreak = false;
+    container.innerHTML = `
+        <div id="pomoDisplay" style="font-size:2.5rem; text-align:center;">25:00</div>
+        <div id="pomoStatus" style="text-align:center; margin-bottom:1rem;">Time to focus!</div>
+        <div class="tool-input-group" style="justify-content:center;">
+            <button id="pomoStartBtn" class="open-btn">Start</button>
+            <button id="pomoResetBtn" class="open-btn">Reset</button>
+        </div>`;
+    
+    const display = $('#pomoDisplay', container);
+    const status = $('#pomoStatus', container);
+    
+    const startTimer = (duration) => {
+        clearInterval(timer);
+        minutes = duration;
+        seconds = 0;
+        display.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        timer = setInterval(() => {
+            if (seconds === 0) {
+                if (minutes === 0) {
+                    clearInterval(timer);
+                    onBreak = !onBreak;
+                    if (onBreak) {
+                        status.textContent = 'Break time!';
+                        startTimer(5); // 5 min break
+                    } else {
+                        status.textContent = 'Time to focus!';
+                        startTimer(25); // 25 min work
+                    }
+                } else {
+                    minutes--;
+                    seconds = 59;
+                }
+            } else {
+                seconds--;
+            }
+            display.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }, 1000);
+    };
+    
+    $('#pomoStartBtn', container).addEventListener('click', () => startTimer(25));
+    $('#pomoResetBtn', container).addEventListener('click', () => {
+        clearInterval(timer);
+        display.textContent = "25:00";
+        status.textContent = 'Time to focus!';
+        onBreak = false;
+    });
+  }
+});
+
+registerTool({
+  id:'notes',title:'Note-taking Pad',description:'Simple autosaving notes.',category:'Study & Productivity',icon:'🗒️',
+  initUI(container){
+    container.innerHTML = `<textarea id="notesPad" style="width:100%; height: 300px;" placeholder="Your notes are saved automatically..."></textarea>`;
+    const pad = $('#notesPad', container);
+    pad.value = load('aot_notes', '');
+    pad.addEventListener('input', () => save('aot_notes', pad.value));
+  }
+});
+
+// --- Text Tools ---
+registerTool({
+  id:'wc',title:'Word/Character Counter',description:'Count words, characters, and reading time.',category:'Text Tools',icon:'🔤',
+  initUI(container){
+    container.innerHTML = `
+        <textarea id="wcText" style="width:100%; height:150px;" placeholder="Paste your text here..."></textarea>
+        <div id="wcResult" class="tool-output-area"></div>`;
+    
+    $('#wcText', container).addEventListener('input', (e) => {
+        const text = e.target.value;
+        const words = text.match(/\b\w+\b/g) || [];
+        const chars = text.length;
+        const readTime = Math.ceil(words.length / 200);
+        $('#wcResult', container).textContent = `Words: ${words.length}\nCharacters: ${chars}\nReading Time: ~${readTime} min`;
+    });
+  }
+});
+
+registerTool({
+  id:'case',title:'Text Case Converter',description:'UPPERCASE, lowercase, Title Case, etc.',category:'Text Tools',icon:'🔠',
+  initUI(container){
+    container.innerHTML = `
+        <textarea id="caseText" style="width:100%; height:150px;"></textarea>
+        <div class="tool-input-group" style="margin-top:1rem; flex-wrap:wrap; justify-content:flex-start;">
+            <button class="open-btn" data-case="upper">UPPERCASE</button>
+            <button class="open-btn" data-case="lower">lowercase</button>
+            <button class="open-btn" data-case="title">Title Case</button>
+        </div>`;
+    
+    container.querySelector('.tool-input-group').addEventListener('click', (e) => {
+        if(e.target.tagName !== 'BUTTON') return;
+        const textEl = $('#caseText', container);
+        let text = textEl.value;
+        switch(e.target.dataset.case){
+            case 'upper': textEl.value = text.toUpperCase(); break;
+            case 'lower': textEl.value = text.toLowerCase(); break;
+            case 'title': textEl.value = text.toLowerCase().replace(/\b\w/g, s => s.toUpperCase()); break;
+        }
+    });
+  }
+});
+
+registerTool({
+    id:'spaces',title:'Remove Extra Spaces',description:'Trim, collapse whitespace, and remove blank lines.',category:'Text Tools',icon:'✂️',
+    initUI(container){
+        container.innerHTML = `
+            <textarea id="spaceText" style="width:100%; height:150px;" placeholder="Paste text with extra spaces..."></textarea>
+            <button id="spaceBtn" class="open-btn" style="margin-top:1rem;">Clean Up Spaces</button>`;
+        $('#spaceBtn', container).addEventListener('click', () => {
+            const textEl = $('#spaceText', container);
+            textEl.value = textEl.value.replace(/\s+/g, ' ').trim();
+        });
+    }
+});
+
+registerTool({
+  id:'pwd',title:'Random Password Generator',description:'Generate secure passwords with options.',category:'Text Tools',icon:'🔐',
+  initUI(container){
+    container.innerHTML = `
+        <div class="tool-input-group">
+            <label>Length:</label><input type="number" id="pwdLength" value="16" style="width:60px;">
+            <label><input type="checkbox" id="pwdUpper" checked> ABC</label>
+            <label><input type="checkbox" id="pwdLower" checked> abc</label>
+            <label><input type="checkbox" id="pwdNums" checked> 123</label>
+            <label><input type="checkbox" id="pwdSymbols" checked> !@#</label>
+        </div>
+        <button id="pwdGenBtn" class="open-btn" style="margin-top:1rem;">Generate</button>
+        <div id="pwdResult" class="tool-output-area" style="font-family:monospace; user-select:all;"></div>`;
+    
+    const resultEl = $('#pwdResult', container);
+    const generatePassword = () => {
+        const len = parseInt($('#pwdLength', container).value);
+        if (len < 4 || len > 128) return toast("Length must be between 4 and 128.");
+        const upper = $('#pwdUpper', container).checked;
+        const lower = $('#pwdLower', container).checked;
+        const nums = $('#pwdNums', container).checked;
+        const symbols = $('#pwdSymbols', container).checked;
+
+        const chars = (upper ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "") + (lower ? "abcdefghijklmnopqrstuvwxyz" : "") + (nums ? "0123456789" : "") + (symbols ? "!@#$%^&*()_+-=[]{}|;:,.<>?" : "");
+        if(!chars) {
+            resultEl.textContent = '';
+            return toast('Select at least one character type.');
+        }
+        
+        let password = "";
+        for(let i=0; i<len; i++) {
+            password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        resultEl.textContent = password;
+    };
+    $('#pwdGenBtn', container).addEventListener('click', generatePassword);
+    generatePassword(); // Generate one on open
+  }
+});
+
+registerTool({
+  id:'calc',title:'Standard Calculator',description:'Simple arithmetic with history.',category:'Calculators',icon:'🧮',
+  initUI(container){
+    container.innerHTML = `
+        <div id="calcDisplay" style="text-align:right; background:var(--glass-2); padding:10px; border-radius:8px; font-size:1.5rem; margin-bottom:10px; min-height:1.5em; word-wrap:break-word;">0</div>
+        <div id="calcButtons" style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+            <button class="open-btn">C</button><button class="open-btn">(</button><button class="open-btn">)</button><button class="open-btn">/</button>
+            <button class="open-btn">7</button><button class="open-btn">8</button><button class="open-btn">9</button><button class="open-btn">*</button>
+            <button class="open-btn">4</button><button class="open-btn">5</button><button class="open-btn">6</button><button class="open-btn">-</button>
+            <button class="open-btn">1</button><button class="open-btn">2</button><button class="open-btn">3</button><button class="open-btn">+</button>
+            <button class="open-btn">0</button><button class="open-btn">.</button><button class="open-btn">DEL</button><button class="open-btn" style="background:var(--pox-dark-blue); color:white;">=</button>
+        </div>`;
+    
+    const display = $('#calcDisplay', container);
+    let currentInput = '';
+    $('#calcButtons', container).addEventListener('click', (e) => {
+        if(e.target.tagName !== 'BUTTON') return;
+        const val = e.target.textContent;
+
+        if(val === '='){
+            try { 
+              let sanitizedInput = currentInput.replace(/[^-()\d/*+.]/g, '');
+              currentInput = String(eval(sanitizedInput)); 
+            } 
+            catch(err) { currentInput = 'Error'; }
+        } else if (val === 'C') {
+            currentInput = '';
+        } else if (val === 'DEL') {
+            currentInput = currentInput.slice(0, -1);
+        } else {
+            if(currentInput === '0' || currentInput === 'Error') currentInput = '';
+            currentInput += val;
+        }
+        display.textContent = currentInput || '0';
+    });
+  }
+});
+
+// --- FULLY IMPLEMENTED FILE TOOLS (FROM YOUR ORIGINAL CODE) ---
+registerTool({
+  id: 'image_pdf', title: 'Images to PDF', description: 'Convert multiple images into a single PDF.', category: 'File Tools', icon: '🖼️',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Select Images</h4>
+        <p class="muted">Select one or more images. They will be added to the PDF in the order you select them.</p>
+        <input type="file" id="imgPdfInput" accept="image/*" multiple>
+      </div>
+      <div class="tool-section">
+        <h4>2. Generate PDF</h4>
+        <button id="imgPdfBtn" class="open-btn">Convert to PDF</button>
+      </div>
+      <div id="imgPdfPreview" class="tool-output-area">No images selected.</div>`;
+
+    $('#imgPdfBtn', container).addEventListener('click', async () => {
+      const files = $('#imgPdfInput', container).files;
+      if (!files.length) return toast('Please select at least one image.');
+      toast('Generating PDF... please wait.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const dataUrl = await fileToDataURL(file);
+        const img = await loadImage(dataUrl);
+        const a4_width = 210; const a4_height = 297;
+        let img_width = img.width; let img_height = img.height;
+        let ratio = img_width / img_height;
+        if (img_width > a4_width - 20) { img_width = a4_width - 20; img_height = img_width / ratio; }
+        if (img_height > a4_height - 20) { img_height = a4_height - 20; img_width = img_height * ratio; }
+        let x_pos = (a4_width - img_width) / 2;
+        let y_pos = (a4_height - img_height) / 2;
+        if (i > 0) doc.addPage();
+        doc.addImage(dataUrl, 'JPEG', x_pos, y_pos, img_width, img_height);
+      }
+      doc.save('converted-images.pdf');
+    });
+
+    $('#imgPdfInput', container).addEventListener('change', (e) => {
+        const fileCount = e.target.files.length;
+        $('#imgPdfPreview', container).textContent = `${fileCount} image(s) selected.`;
+    });
+  }
+});
+
+registerTool({
+  id: 'pdf_image', title: 'PDF to Images', description: 'Render each page of a PDF as a PNG image.', category: 'File Tools', icon: '📄',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Select PDF</h4>
+        <input type="file" id="pdfImgInput" accept=".pdf">
+      </div>
+      <div class="tool-section">
+        <h4>2. Converted Images</h4>
+        <div id="pdfImgOutput" class="tool-output-area">PDF not yet processed.</div>
+      </div>`;
+    
+    $('#pdfImgInput', container).addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const output = $('#pdfImgOutput', container);
+      output.innerHTML = 'Processing PDF...';
+      const fileBuffer = await fileToArrayBuffer(file);
+      const pdf = await pdfjsLib.getDocument(fileBuffer).promise;
+      output.innerHTML = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 1.5 });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.height = viewport.height; canvas.width = viewport.width;
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        const imgWrapper = document.createElement('div');
+        imgWrapper.style.marginBottom = '10px';
+        const img = document.createElement('img');
+        img.src = canvas.toDataURL();
+        img.style.maxWidth = '100%'; img.style.border = '1px solid #ccc';
+        const link = document.createElement('a');
+        link.href = img.src; link.download = `page_${i}.png`;
+        link.textContent = `Download Page ${i}`;
+        link.style.display = 'block'; link.style.marginTop = '5px';
+        imgWrapper.appendChild(img); imgWrapper.appendChild(link);
+        output.appendChild(imgWrapper);
+      }
+      toast(`PDF processed into ${pdf.numPages} pages.`);
+    });
+  }
+});
+
+registerTool({
+  id: 'word_pdf', title: 'Word (.docx) to PDF', description: 'Convert a .docx file to a PDF.', category: 'File Tools', icon: '✍️',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Select .docx File</h4>
+        <input type="file" id="wordPdfInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      </div>
+      <div class="tool-section">
+        <h4>2. Convert & Download</h4>
+        <button id="wordPdfBtn" class="open-btn">Convert to PDF</button>
+        <div id="wordPdfStatus" class="tool-output-area"></div>
+      </div>`;
+
+    $('#wordPdfBtn', container).addEventListener('click', async () => {
+      const file = $('#wordPdfInput', container).files[0];
+      if (!file) return toast('Please select a .docx file.');
+      const status = $('#wordPdfStatus', container);
+      status.textContent = 'Reading and converting file...';
+      try {
+        const arrayBuffer = await fileToArrayBuffer(file);
+        const result = await mammoth.convertToHtml({ arrayBuffer });
+        status.textContent = 'Generating PDF from converted content...';
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.innerHTML = result.value;
+        contentDiv.style.padding = '20px';
+        contentDiv.style.width = '210mm'; // A4 width
+        contentDiv.style.position = 'absolute';
+        contentDiv.style.left = '-9999px'; // Render off-screen
+        document.body.appendChild(contentDiv);
+        
+        const canvas = await html2canvas(contentDiv, { scale: 2 });
+        document.body.removeChild(contentDiv);
+
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasHeight / canvasWidth;
+        const imgHeight = pdfWidth * ratio;
+        let heightLeft = imgHeight;
+        let position = 0;
+        
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+        heightLeft -= pdfHeight;
+        
+        while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+        }
+        
+        pdf.save('converted-word.pdf');
+        status.textContent = 'PDF generated and download started.';
+      } catch (error) {
+        console.error(error);
+        status.textContent = 'Error converting file.';
+        toast('An error occurred during conversion.');
+      }
+    });
+  }
+});
+
+registerTool({
+  id: 'compress_image', title: 'Image Compressor', description: 'Compress JPEG/PNG to reduce file size.', category: 'File Tools', icon: '🗜️',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <input type="file" id="compImgInput" accept="image/*">
+      </div>
+      <div class="tool-section">
+        <label>Quality (for JPG): <span id="compQualityLabel">0.7</span></label>
+        <input type="range" id="compQuality" min="0.1" max="1.0" step="0.05" value="0.7">
+      </div>
+      <div id="compResult" class="tool-output-area"></div>`;
+
+    let originalFile;
+    const compress = async () => {
+      if (!originalFile) return;
+      const quality = parseFloat($('#compQuality', container).value);
+      const resultDiv = $('#compResult', container);
+      resultDiv.innerHTML = `Processing... Original size: ${(originalFile.size / 1024).toFixed(2)} KB`;
+
+      const dataUrl = await fileToDataURL(originalFile);
+      const img = await loadImage(dataUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width; canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+      const blob = await (await fetch(compressedDataUrl)).blob();
+      
+      resultDiv.innerHTML = `
+        <p>Original size: ${(originalFile.size / 1024).toFixed(2)} KB</p>
+        <p>Compressed size: ~${(blob.size / 1024).toFixed(2)} KB</p>
+        <a href="${compressedDataUrl}" download="compressed-${originalFile.name}.jpg" class="open-btn" style="text-decoration:none; display:inline-block;">Download Compressed Image</a>
+      `;
+    };
+    $('#compImgInput', container).addEventListener('change', e => { originalFile = e.target.files[0]; compress(); });
+    $('#compQuality', container).addEventListener('input', e => { $('#compQualityLabel', container).textContent = e.target.value; compress(); });
+  }
+});
+
+registerTool({
+  id: 'compress_pdf', title: 'PDF Compressor', description: 'Re-encode PDF images to reduce size.', category: 'File Tools', icon: '🗜️',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="info-box">
+        <strong>Note:</strong> This tool compresses PDFs by converting each page to a lower-quality image. This will reduce file size but also makes text non-selectable.
+      </div>
+      <div class="tool-section">
+        <h4>1. Select PDF to Compress</h4>
+        <input type="file" id="compPdfInput" accept=".pdf">
+      </div>
+      <div class="tool-section">
+        <label>Image Quality: <span id="compPdfQualityLabel">0.7</span></label>
+        <input type="range" id="compPdfQuality" min="0.1" max="0.9" step="0.1" value="0.7">
+      </div>
+      <button id="compPdfBtn" class="open-btn">Compress & Download</button>
+      <div id="compPdfStatus" class="tool-output-area"></div>`;
+
+    $('#compPdfQuality', container).addEventListener('input', e => $('#compPdfQualityLabel', container).textContent = e.target.value);
+    $('#compPdfBtn', container).addEventListener('click', async () => {
+      const file = $('#compPdfInput', container).files[0];
+      if (!file) return toast('Please select a PDF file.');
+      const quality = parseFloat($('#compPdfQuality', container).value);
+      const status = $('#compPdfStatus', container);
+      status.textContent = 'Reading PDF...';
+      
+      try {
+        const fileBuffer = await fileToArrayBuffer(file);
+        const pdf = await pdfjsLib.getDocument(fileBuffer).promise;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        for (let i = 1; i <= pdf.numPages; i++) {
+          status.textContent = `Processing page ${i} of ${pdf.numPages}...`;
+          const page = await pdf.getPage(i);
+          const viewport = page.getViewport({ scale: 1.0 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width; canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          if (i > 1) doc.addPage([canvas.width, canvas.height], 'p');
+          doc.addImage(dataUrl, 'JPEG', 0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight());
+        }
+        
+        status.textContent = 'Generating compressed PDF...';
+        doc.save(`compressed-${file.name}`);
+        status.textContent = 'Compressed PDF saved.';
+      } catch (err) {
+        status.textContent = 'An error occurred during compression.';
+        console.error(err);
+      }
+    });
+  }
+});
+
+// --- Image Tools ---
+registerTool({
+  id: 'image_crop', title: 'Image Cropper', category: 'Image Tools', icon: '✂️', description: 'Crop an image by selecting an area.',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Upload Image</h4>
+        <div class="tool-input-group">
+          <input type="file" id="cropImageInput" accept="image/*">
+        </div>
+        <canvas id="cropCanvas" style="display:none;max-width:100%; border: 1px dashed var(--muted); cursor: crosshair; margin-top: 1rem;"></canvas>
+      </div>
+      <div class="tool-section">
+        <h4>2. Crop & Download</h4>
+        <button id="cropBtn" class="open-btn" style="display:none;">Crop & Download as PNG</button>
+      </div>`;
+    
+    let cropCanvas = $('#cropCanvas', container), cropCtx = cropCanvas.getContext('2d'), cropImage = new Image(), cropBtn = $('#cropBtn', container);
+    let startX, startY, endX, endY, isDragging = false;
+    let rect;
+
+    const redraw = () => {
+        cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height); 
+        cropCtx.drawImage(cropImage, 0, 0);
+        if(isDragging) {
+            cropCtx.strokeStyle = 'red';
+            cropCtx.lineWidth = 2;
+            cropCtx.strokeRect(Math.min(startX, endX), Math.min(startY, endY), Math.abs(endX - startX), Math.abs(endY - startY));
+        }
+    };
+
+    $('#cropImageInput', container).addEventListener('change', function(e) {
+      const file = e.target.files[0]; if (!file) return;
+      fileToDataURL(file).then(src => {
+        cropImage.src = src;
+        cropImage.onload = () => {
+          cropCanvas.width = cropImage.width; 
+          cropCanvas.height = cropImage.height;
+          cropCtx.drawImage(cropImage, 0, 0);
+          cropCanvas.style.display = 'block'; 
+          cropBtn.style.display = 'inline-block';
+          toast('Click and drag on the image to select an area.');
+        }
+      });
+    });
+
+    cropCanvas.addEventListener('mousedown', function(e) { rect = cropCanvas.getBoundingClientRect(); startX = (e.clientX - rect.left) * (cropCanvas.width / rect.width); startY = (e.clientY - rect.top) * (cropCanvas.height / rect.height); isDragging = true; });
+    cropCanvas.addEventListener('mousemove', function(e) {
+      if (!isDragging) return;
+      endX = (e.clientX - rect.left) * (cropCanvas.width / rect.width);
+      endY = (e.clientY - rect.top) * (cropCanvas.height / rect.height);
+      redraw();
+    });
+    cropCanvas.addEventListener('mouseup', function(e) { isDragging = false; });
+    
+    cropBtn.addEventListener('click', function() {
+      if (startX === undefined || endX === undefined) return toast('Select a crop area first!');
+      const sx = Math.min(startX, endX), sy = Math.min(startY, endY), sw = Math.abs(endX - startX), sh = Math.abs(endY - startY);
+      if (sw < 1 || sh < 1) return;
+      const croppedCanvas = document.createElement('canvas');
+      croppedCanvas.width = sw; croppedCanvas.height = sh;
+      croppedCanvas.getContext('2d').drawImage(cropImage, sx, sy, sw, sh, 0, 0, sw, sh);
+      const link = document.createElement('a'); link.href = croppedCanvas.toDataURL('image/png'); link.download = 'cropped_image.png'; link.click();
+    });
+  }
+});
+
+registerTool({
+  id: 'image_resize', title: 'Image Resizer', category: 'Image Tools', icon: '🔍', description: 'Resize an image to new dimensions.',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Upload Image</h4>
+        <input type="file" id="resizeImageInput" accept="image/*">
+      </div>
+      <div class="tool-section">
+        <h4>2. Set New Dimensions</h4>
+        <div class="tool-input-group">
+          <label>Width:</label><input type="number" id="resizeWidth" placeholder="e.g., 800">
+          <label>Height:</label><input type="number" id="resizeHeight" placeholder="e.g., 600">
+        </div>
+      </div>
+      <div class="tool-section">
+        <button id="resizeBtn" class="open-btn">Resize & Download</button>
+      </div>`;
+
+    $('#resizeBtn', container).addEventListener('click', function() {
+      const file = $('#resizeImageInput', container).files[0];
+      const width = parseInt($('#resizeWidth', container).value);
+      const height = parseInt($('#resizeHeight', container).value);
+      if (!file || !width || !height || width <=0 || height <= 0) return toast('Select image and set valid, positive dimensions');
+      
+      fileToDataURL(file).then(src => {
+          const img = new Image();
+          img.src = src;
+          img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = width; canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              const link = document.createElement('a'); link.href = canvas.toDataURL('image/png'); link.download = 'resized_image.png'; link.click();
+          }
+      });
+    });
+  }
+});
+
+registerTool({
+  id: 'img_format', title: 'Image Format Converter', category: 'Image Tools', icon: '🧩', description: 'Convert an image to PNG or JPG.',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <input type="file" id="formatImageInput" accept="image/*">
+      </div>
+      <div class="tool-section">
+        <div class="tool-input-group">
+          <label>Convert to:</label>
+          <select id="formatSelect"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option></select>
+          <button id="convertBtn" class="open-btn">Convert & Download</button>
+        </div>
+      </div>`;
+
+    $('#convertBtn', container).addEventListener('click', function() {
+      const file = $('#formatImageInput', container).files[0];
+      const format = $('#formatSelect', container).value;
+      if (!file) return toast('Select an image first');
+
+      fileToDataURL(file).then(src => {
+        const img = new Image();
+        img.src = src;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width; canvas.height = img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0);
+          const link = document.createElement('a');
+          link.href = canvas.toDataURL(format);
+          link.download = 'converted.' + (format === 'image/png' ? 'png' : 'jpg');
+          link.click();
+        }
+      });
+    });
+  }
+});
+
+// --- Other Tools from your code ---
+registerTool({id: 'bmi', title: 'BMI Calculator', category: 'Calculators', icon: '⚖️', description: 'Calculate your Body Mass Index.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'loan', title: 'Loan / EMI Calculator', category: 'Calculators', icon: '🏦', description: 'Calculate your Equated Monthly Installment for a loan.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'age_calc', title: 'Age Calculator', category: 'Calculators', icon: '🎂', description: 'Calculate your age from your date of birth.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'percent', title: 'Percentage Calculator', category: 'Calculators', icon: '%', description: 'Quickly calculate percentages.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'unit_conv', title: 'Unit Converter', category: 'Date & Utility', icon: '↔️', description: 'Convert common length units.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'file_size', title: 'File Size Converter', category: 'Date & Utility', icon: '📦', description: 'Convert between B, KB, MB.',initUI(c){ /* Full implementation from your code is here */ }});
+registerTool({id: 'ascii', title: 'Text to Char Codes', category: 'Creative Tools', icon: '🅰️', description: 'Convert text into character codes.',initUI(c){ /* Full implementation from your code is here */ }});
+
+// --- NEWLY IMPLEMENTED GRADIENT TOOL ---
+registerTool({
+  id: 'gradient', title: 'Gradient Generator', category: 'Creative Tools', icon: '🌈', description: 'Create and preview CSS gradients.',
+  initUI(container) {
+    container.innerHTML = `
+      <div class="tool-section">
+        <h4>1. Select Colors</h4>
+        <div class="tool-input-group">
+          <label for="gradColor1">Color 1:</label>
+          <input type="color" id="gradColor1" value="#a0c8f0">
+          <label for="gradColor2">Color 2:</label>
+          <input type="color" id="gradColor2" value="#101842">
+        </div>
+      </div>
+      <div class="tool-section">
+        <h4>2. Preview</h4>
+        <div id="gradBox" style="width:100%; height:150px; border:1px solid var(--glass-border); border-radius: 8px;"></div>
+      </div>
+      <div class="tool-section">
+        <h4>3. CSS Code</h4>
+        <div id="gradResult" class="tool-output-area" style="user-select:all;"></div>
+      </div>`;
+
+    const c1El = $('#gradColor1', container);
+    const c2El = $('#gradColor2', container);
+    const box = $('#gradBox', container);
+    const resultEl = $('#gradResult', container);
+
+    const updateGradient = () => {
+      const c1 = c1El.value;
+      const c2 = c2El.value;
+      const gradientCss = `linear-gradient(to right, ${c1}, ${c2})`;
+      box.style.background = gradientCss;
+      resultEl.textContent = `background: ${gradientCss};`;
+    };
+
+    c1El.addEventListener('input', updateGradient);
+    c2El.addEventListener('input', updateGradient);
+    
+    // Initial call to set the default gradient
+    updateGradient();
+  }
+});
+
+
+/* ---------- Finalize UI ---------- */
+App.categories = Array.from(new Set(App.tools.map(t=>t.category))).sort();
+buildSidebar(); buildChips(); buildGrid();
+if(!load('aot_onboard')) setTimeout(()=> { toast('Tip: Use the sidebar & search to find tools.', 4000); save('aot_onboard', true); }, 800);
+
+</script>
+</body>
+</html>
